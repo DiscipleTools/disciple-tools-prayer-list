@@ -14,17 +14,19 @@ add_action( 'dt_insert_report', function( $args ){
     }
 
     if ( 'prayer_list_app' === $args['type'] && 'daily' === $args['subtype'] ) {
+        // Share the location grid's centroid and name, never the record's exact point.
+        $grid = ! empty( $args['grid_id'] ) ? Disciple_Tools_Mapping_Queries::get_by_grid_id( $args['grid_id'] ) : [];
         $data = [
             'site_id' => dt_network_site_id(),
             'site_record_id' => null,
             'site_object_id' => $args['post_id'],
             'action' => $args['type'],
             'category' => $args['subtype'],
-            'lng' => $args['lng'] ?? '',
-            'lat' => $args['lat'] ?? '',
-            'level' => $args['level'] ?? '',
-            'label' => $args['label'] ?? '',
-            'grid_id' => $args['grid_id'] ?? '',
+            'lng' => $grid['longitude'] ?? '',
+            'lat' => $grid['latitude'] ?? '',
+            'level' => $grid['level'] ?? '',
+            'label' => $grid['name'] ?? '',
+            'grid_id' => $grid['grid_id'] ?? '',
             'payload' => $args['payload'] ?? [ 'language_code' => get_locale() ],
             'timestamp' => $args['time_end'] ?? time()
         ];
