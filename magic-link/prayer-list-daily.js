@@ -43,7 +43,6 @@ function set_title_url(){
 
 window.load_app = () => {
   let data = window.current_list
-  console.log(data)
   let content = jQuery('#content')
   content.empty()
 
@@ -69,7 +68,6 @@ window.prepare_list = ( type, sort = ['name'], order = ['asc'] ) => {
   var d = new Date();
   d.setHours(0,0,0,0);
   let midnight = d.getTime() / 1000
-  console.log(type)
 
   jQuery.each(data.list, function(i,v){
     v.meta = ''

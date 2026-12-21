@@ -41,7 +41,7 @@ add_action( 'dt_insert_report', function( $args ){
 add_filter( 'dt_network_dashboard_build_message', 'dt_prayer_list_build_message', 10, 1 );
 function dt_prayer_list_build_message( $activity_log ){
 
-    if ( ! function_exists( 'dt_create_initials' ) ) {
+    if ( function_exists( 'dt_create_initials' ) ) {
         foreach ( $activity_log as $index => $log ){
 
             /* prayer_list_app */
