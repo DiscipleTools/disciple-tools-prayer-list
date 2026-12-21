@@ -119,7 +119,9 @@ class DT_Prayer_List_Magic_Link extends DT_Magic_Url_Base
                 [
                     'methods'  => "POST",
                     'callback' => [ $this, 'endpoint' ],
-                    'permission_callback' => '__return_true',
+                    'permission_callback' => function ( WP_REST_Request $request ) {
+                        return $this->magic->verify_rest_endpoint_permissions_on_post( $request );
+                    },
                 ],
             ]
         );
@@ -132,23 +134,30 @@ class DT_Prayer_List_Magic_Link extends DT_Magic_Url_Base
             return new WP_Error( __METHOD__, "Missing parameters", [ 'status' => 400 ] );
         }
 
+        // Use the parts resolved from the verified key, never the client's.
+        $parts = $this->magic->verify_rest_endpoint_permissions_on_post( $request, true );
+        if ( empty( $parts ) ) {
+            return new WP_Error( __METHOD__, 'Invalid magic link', [ 'status' => 403 ] );
+        }
+        $parts['post_id'] = (int) $parts['post_id'];
+
         $params = dt_recursive_sanitize_array( $params );
         $action = sanitize_text_field( wp_unslash( $params['action'] ) );
 
         switch ( $action ) {
             case 'get_all':
-                return $this->endpoint_get_all( $params['parts'] );
+                return $this->endpoint_get_all( $parts );
             case 'get':
-                return $this->endpoint_get( $params['parts'] );
+                return $this->endpoint_get( $parts );
             case 'filter_list':
-                return $this->endpoint_filter_lists( $params['parts'] );
+                return $this->endpoint_filter_lists( $parts );
             case 'filter':
-                return $this->endpoint_filter( $params['parts'], $params['post_type'], $params['meta_value'] );
+                return $this->endpoint_filter( $parts, $params['post_type'], $params['meta_value'] );
             case 'log':
                 if ( ! isset( $params['post_id'] ) ){
                     return new WP_Error( __METHOD__, "Missing parameters", [ 'status' => 400 ] );
                 }
-                return $this->endpoint_log( $params['parts'], $params['post_id'] );
+                return $this->endpoint_log( $parts, $params['post_id'] );
             default:
                 return new WP_Error( __METHOD__, "Missing valid action", [ 'status' => 400 ] );
         }
