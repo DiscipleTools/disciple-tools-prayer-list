@@ -23,6 +23,20 @@ jQuery(document).ready(function($){
     })
 })
 
+function esc_html( value ) {
+  return String( value ?? '' ).replace( /[&<>"']/g, c => ( { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] ) )
+}
+
+function sort_by( list, keys ) {
+  return [ ...list ].sort( ( a, b ) => {
+    for ( const key of keys ) {
+      if ( a[key] < b[key] ) return -1
+      if ( a[key] > b[key] ) return 1
+    }
+    return 0
+  })
+}
+
 function set_title_url(){
   jQuery('#title_link').prop('href', '/' + jsObject.parts.root + '/' + jsObject.parts.type + '/' + jsObject.parts.public_key )
 }
@@ -71,9 +85,9 @@ window.prepare_list = ( type, sort = ['name'], order = ['asc'] ) => {
         list.list.push(v)
       })
 
-      list.list = _.sortBy(list.list, sort )
+      list.list = sort_by(list.list, sort )
       if ( 'today_desc' === type ){
-        list.list = _.reverse( list.list )
+        list.list = list.list.reverse()
       }
       break
     case 'all_tags':
@@ -83,9 +97,9 @@ window.prepare_list = ( type, sort = ['name'], order = ['asc'] ) => {
         ordered_list.push(v)
       })
 
-      ordered_list = _.sortBy(ordered_list, sort )
+      ordered_list = sort_by(ordered_list, sort )
       if ( 'today_desc' === type ){
-        ordered_list = _.reverse( ordered_list )
+        ordered_list = ordered_list.reverse()
       }
 
       jQuery.each(data.tags, function(i,v){
@@ -124,9 +138,9 @@ window.prepare_list = ( type, sort = ['name'], order = ['asc'] ) => {
         list.list.push(v)
       })
       sort = ['last_report']
-      list.list = _.sortBy(list.list, sort )
+      list.list = sort_by(list.list, sort )
       if ( 'newest' === type ){
-        list.list = _.reverse( list.list )
+        list.list = list.list.reverse()
       }
       break
     case 'most_prayed':
@@ -137,9 +151,9 @@ window.prepare_list = ( type, sort = ['name'], order = ['asc'] ) => {
         list.list.push(v)
       })
       sort = ['times_prayed']
-      list.list = _.sortBy(list.list, sort )
+      list.list = sort_by(list.list, sort )
       if ( 'most_prayed' === type ){
-        list.list = _.reverse( list.list )
+        list.list = list.list.reverse()
       }
       break;
     case 'weekly':
@@ -156,9 +170,9 @@ window.prepare_list = ( type, sort = ['name'], order = ['asc'] ) => {
         list.list.push(v)
       })
 
-      list.list = _.sortBy(list.list, sort )
+      list.list = sort_by(list.list, sort )
       if ( 'name_desc' === type ){
-        list.list = _.reverse( list.list )
+        list.list = list.list.reverse()
       }
       break;
     case 'tags':
@@ -167,9 +181,9 @@ window.prepare_list = ( type, sort = ['name'], order = ['asc'] ) => {
         list.list.push(v)
       })
 
-      list.list = _.sortBy(list.list, sort )
+      list.list = sort_by(list.list, sort )
       if ( 'name_desc' === type ){
-        list.list = _.reverse( list.list )
+        list.list = list.list.reverse()
       }
       break;
     case 'contacts_active':
@@ -188,9 +202,9 @@ window.prepare_list = ( type, sort = ['name'], order = ['asc'] ) => {
         }
       })
       sort = ['last_report']
-      list.list = _.sortBy(list.list, sort )
+      list.list = sort_by(list.list, sort )
       if ( 'newest' === type ){
-        list.list = _.reverse( list.list )
+        list.list = list.list.reverse()
       }
       break
     default:
@@ -200,7 +214,7 @@ window.prepare_list = ( type, sort = ['name'], order = ['asc'] ) => {
           list.list.push(v)
         }
       })
-      list.list = _.sortBy(list.list, sort )
+      list.list = sort_by(list.list, sort )
       break
   }
 
@@ -233,7 +247,7 @@ window.load_list = ( data ) => {
   let content = jQuery('#content')
   let icon, checked_off
 
-  content.append(`<div class="cell center" style="background:whitesmoke;text-transform:capitalize;">${data.label} </div>`)
+  content.append(`<div class="cell center" style="background:whitesmoke;text-transform:capitalize;">${esc_html(data.label)} </div>`)
 
   jQuery.each(data.list, function(ii,vv){
     icon = ''
@@ -252,11 +266,11 @@ window.load_list = ( data ) => {
     }
 
     if ( 'list_item' === vv.post_type ) {
-      content.append(`<div class="cell center" style="background:whitesmoke;text-transform:capitalize;">${vv.name}</div>`)
+      content.append(`<div class="cell center" style="background:whitesmoke;text-transform:capitalize;">${esc_html(vv.name)}</div>`)
     } else {
       content.append(`<div class="cell prayer-list-wrapper">
-                        <div class="ui-widget-content prayer-list clickable-item ${checked_off} item-${vv.post_id}" data-value="${vv.post_id}" data-type="">
-                            <i data-value="${vv.post_id}" class="${icon} clickable-item"></i> <span data-value="${vv.post_id}" class="item-name clickable-item">${vv.name}</span> <span data-value="${vv.post_id}" class="item-meta clickable-item">${vv.meta}</span>
+                        <div class="ui-widget-content prayer-list clickable-item ${checked_off} item-${esc_html(vv.post_id)}" data-value="${esc_html(vv.post_id)}" data-type="">
+                            <i data-value="${esc_html(vv.post_id)}" class="${icon} clickable-item"></i> <span data-value="${esc_html(vv.post_id)}" class="item-name clickable-item">${esc_html(vv.name)}</span> <span data-value="${esc_html(vv.post_id)}" class="item-meta clickable-item">${esc_html(vv.meta)}</span>
                         </div>
                      </div>
       `)
@@ -292,7 +306,7 @@ window.load_menu = () => {
   let data = window.current_list
   let category_list = jQuery('#category-list')
   jQuery.each(data.totals, function(i,v){
-    category_list.append(`<li class="list-item" data-type="${i}">${i} (${v})</li>`)
+    category_list.append(`<li class="list-item" data-type="${esc_html(i)}">${esc_html(i)} (${esc_html(v)})</li>`)
   })
 
   let ordered = jQuery('#ordered-list')
@@ -304,7 +318,7 @@ window.load_menu = () => {
   let status = jQuery('#status-list')
   let status_list = window.current_list.status_totals
   jQuery.each(status_list, function(i,v){
-    status.append(`<li class="list-item" data-type="${i}_active" style="text-transform:capitalize;">${i} (${v})</li>`)
+    status.append(`<li class="list-item" data-type="${esc_html(i)}_active" style="text-transform:capitalize;">${esc_html(i)} (${esc_html(v)})</li>`)
   })
 
   let today = jQuery('#today-list')
@@ -315,7 +329,7 @@ window.load_menu = () => {
 
   let tags_list = jQuery('#tags-list')
   jQuery.each(data.tags, function(i,v){
-    tags_list.append(`<li class="tags-item" data-type="tags" data-field="${v.label}">${v.label} (${v.count})</li>`)
+    tags_list.append(`<li class="tags-item" data-type="tags" data-field="${esc_html(v.label)}">${esc_html(v.label)} (${esc_html(v.count)})</li>`)
   })
 
   // jQuery('#today-list').html(`<li class="list-item" data-type="today">Today</li>`)
