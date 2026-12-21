@@ -141,6 +141,12 @@ class DT_Prayer_List_Magic_Link extends DT_Magic_Url_Base
         }
         $parts['post_id'] = (int) $parts['post_id'];
 
+        // Run as the link's user so record access is checked against what they can view now.
+        wp_set_current_user( $parts['post_id'] );
+        if ( ! current_user_can( 'access_disciple_tools' ) ) {
+            return new WP_Error( __METHOD__, 'Invalid magic link', [ 'status' => 403 ] );
+        }
+
         $params = dt_recursive_sanitize_array( $params );
         $action = sanitize_text_field( wp_unslash( $params['action'] ) );
 
@@ -196,6 +202,7 @@ class DT_Prayer_List_Magic_Link extends DT_Magic_Url_Base
               AND pum.meta_key = %s
               AND pum.meta_value != 'none'
         ", $parts['post_id'], $parts['root'], $parts['type'], $parts['post_id'], $parts['root'], $parts['type'], $parts['post_id'], $this->meta_key ), ARRAY_A );
+        $results = $this->only_viewable( $results );
 
         $tags = $wpdb->get_results( $wpdb->prepare( "
             SELECT pum.post_id, pum.meta_value as tag
@@ -268,6 +275,7 @@ class DT_Prayer_List_Magic_Link extends DT_Magic_Url_Base
             WHERE s.user_id = %d
         ", $parts['post_id'], $parts['root'], $parts['type'], $parts['post_id'], $parts['root'], $parts['type'], $parts['post_id'], $parts['post_id'] ), ARRAY_A );
         // @phpcs:enable
+        $status = $this->only_viewable( $status );
 
         foreach ( $status as $item ) {
 
@@ -286,6 +294,12 @@ class DT_Prayer_List_Magic_Link extends DT_Magic_Url_Base
         }
 
         return $data;
+    }
+
+    private function only_viewable( $rows ) {
+        return array_values( array_filter( $rows, function ( $row ) {
+            return DT_Posts::can_view( $row['post_type'], (int) $row['post_id'] );
+        } ) );
     }
 
     public function underscore( $str, array $no_strip = [] ) {
@@ -319,7 +333,7 @@ class DT_Prayer_List_Magic_Link extends DT_Magic_Url_Base
 
         $time_at_start_of_day = strtotime( 'today' );
 
-        $data['lists']['today'] = $wpdb->get_results( $wpdb->prepare( "
+        $data['lists']['today'] = $this->only_viewable( $wpdb->get_results( $wpdb->prepare( "
             SELECT p.ID as post_id, p.post_title as name, p.post_type
             FROM $wpdb->dt_post_user_meta pum
             JOIN $wpdb->posts p ON p.ID=pum.post_id
@@ -334,13 +348,13 @@ class DT_Prayer_List_Magic_Link extends DT_Magic_Url_Base
                     AND r.type = %s
                     AND r.subtype = %s
                 )
-        ", $parts['post_id'], $this->meta_key, $day_key, $time_at_start_of_day, $parts['post_id'], $parts['root'], $parts['type'] ), ARRAY_A );
+        ", $parts['post_id'], $this->meta_key, $day_key, $time_at_start_of_day, $parts['post_id'], $parts['root'], $parts['type'] ), ARRAY_A ) );
         if ( ! empty( $data['lists']['today'] ) ){
             $data['counts']['today'] = count( $data['lists']['today'] );
         }
 
         $time_a_week_ago = strtotime( '1 week ago' );
-        $data['lists']['weekly'] = $wpdb->get_results( $wpdb->prepare( "
+        $data['lists']['weekly'] = $this->only_viewable( $wpdb->get_results( $wpdb->prepare( "
             SELECT p.ID as post_id, p.post_title as name, p.post_type
             FROM $wpdb->dt_post_user_meta pum
             JOIN $wpdb->posts p ON p.ID=pum.post_id
@@ -355,13 +369,13 @@ class DT_Prayer_List_Magic_Link extends DT_Magic_Url_Base
                     AND r.type = %s
                     AND r.subtype = %s
                 )
-        ", $parts['post_id'], $this->meta_key, $time_a_week_ago, $parts['post_id'], $parts['root'], $parts['type'], ), ARRAY_A );
+        ", $parts['post_id'], $this->meta_key, $time_a_week_ago, $parts['post_id'], $parts['root'], $parts['type'], ), ARRAY_A ) );
         if ( ! empty( $data['lists']['weekly'] ) ){
             $data['counts']['weekly'] = count( $data['lists']['weekly'] );
         }
 
         $time_a_month_ago = strtotime( '1 month ago' );
-        $data['lists']['monthly'] = $wpdb->get_results( $wpdb->prepare( "
+        $data['lists']['monthly'] = $this->only_viewable( $wpdb->get_results( $wpdb->prepare( "
             SELECT p.ID as post_id, p.post_title as name, p.post_type
             FROM $wpdb->dt_post_user_meta pum
             JOIN $wpdb->posts p ON p.ID=pum.post_id
@@ -376,7 +390,7 @@ class DT_Prayer_List_Magic_Link extends DT_Magic_Url_Base
                     AND r.type = 'prayer_list_app'
                     AND r.subtype = 'daily'
                 )
-        ", $parts['post_id'], $this->meta_key, $time_a_month_ago, $parts['post_id'] ), ARRAY_A );
+        ", $parts['post_id'], $this->meta_key, $time_a_month_ago, $parts['post_id'] ), ARRAY_A ) );
         if ( ! empty( $data['lists']['monthly'] ) ){
             $data['counts']['monthly'] = count( $data['lists']['monthly'] );
         }
@@ -399,7 +413,7 @@ class DT_Prayer_List_Magic_Link extends DT_Magic_Url_Base
             $data['counts'][$meta_value] = 0;
         }
 
-        $data['lists'][$meta_value] = $wpdb->get_results( $wpdb->prepare( "
+        $data['lists'][$meta_value] = $this->only_viewable( $wpdb->get_results( $wpdb->prepare( "
             SELECT p.ID as post_id, p.post_title as name, p.post_type
             FROM $wpdb->dt_post_user_meta pum
             JOIN $wpdb->posts p ON p.ID=pum.post_id
@@ -407,7 +421,7 @@ class DT_Prayer_List_Magic_Link extends DT_Magic_Url_Base
               AND pum.meta_key = %s
               AND p.post_type = %s
               AND pum.meta_value = %s
-        ", $parts['post_id'], $this->meta_key, $post_type, $meta_value ), ARRAY_A );
+        ", $parts['post_id'], $this->meta_key, $post_type, $meta_value ), ARRAY_A ) );
         if ( ! empty( $data['lists'][$meta_value] ) ){
             $data['counts'][$meta_value] = count( $data['lists'][$meta_value] );
         }
@@ -423,27 +437,34 @@ class DT_Prayer_List_Magic_Link extends DT_Magic_Url_Base
             'counts' => [],
         ];
 
-        $results = $wpdb->get_results( $wpdb->prepare( "
-            SELECT p.post_type, pum.meta_value, count(p.ID) as count
+        $results = $this->only_viewable( $wpdb->get_results( $wpdb->prepare( "
+            SELECT p.ID as post_id, p.post_type, pum.meta_value
             FROM $wpdb->dt_post_user_meta pum
             JOIN $wpdb->posts p ON p.ID=pum.post_id
             WHERE pum.user_id = %s
               AND pum.meta_key = %s
-            GROUP BY p.post_type, pum.meta_value
-        ", $parts['post_id'], $this->meta_key ), ARRAY_A );
+        ", $parts['post_id'], $this->meta_key ), ARRAY_A ) );
 
         foreach ( $results as $result ) {
-            if ( ! isset( $data['lists'][$result['post_type']] ) ) {
-                $data['lists'][$result['post_type']] = [];
+            if ( ! isset( $data['lists'][$result['post_type']][$result['meta_value']] ) ) {
+                $data['lists'][$result['post_type']][$result['meta_value']] = [
+                    'post_type' => $result['post_type'],
+                    'meta_value' => $result['meta_value'],
+                    'count' => 0,
+                ];
             }
-            $data['lists'][$result['post_type']][$result['meta_value']] = $result;
+            $data['lists'][$result['post_type']][$result['meta_value']]['count']++;
         }
 
         return $data;
     }
 
     public function endpoint_log( $parts, $post_id ) {
+        $post_id = (int) $post_id;
         $post_type = get_post_type( $post_id );
+        if ( empty( $post_type ) || ! DT_Posts::can_view( $post_type, $post_id ) ) {
+            return new WP_Error( __METHOD__, 'No permission', [ 'status' => 403 ] );
+        }
 
         $args = [
             'user_id' => $parts['post_id'], // using parent_id to record the user_id. i.e. parent of the record is the user.
@@ -457,7 +478,7 @@ class DT_Prayer_List_Magic_Link extends DT_Magic_Url_Base
         ];
 
         // get geolocation of the contact, not the user
-        $post_object = DT_Posts::get_post( $post_type, $post_id, true, false, true );
+        $post_object = DT_Posts::get_post( $post_type, $post_id, true, true, true );
         if ( isset( $post_object['location_grid_meta'] ) ) {
             $location = $post_object['location_grid_meta'][0];
             if ( isset( $location['lng'] ) ) {
