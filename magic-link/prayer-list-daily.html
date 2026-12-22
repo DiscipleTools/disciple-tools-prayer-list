@@ -15,43 +15,33 @@
 <!-- slide-in panels -->
 <!-- Left panel -->
 <dialog class="slide-panel" id="offCanvasLeft" aria-label="Filters">
-    <button class="close-button" aria-label="Close" type="button" data-panel-close>
-        <span aria-hidden="true">&times;</span>
-    </button>
-    <div class="grid-x grid-padding-x">
-        <div class="cell center" style="padding-top: 1em;"><h2>Filters</h2></div>
-        <div class="cell"><hr></div>
-        <div class="cell">
-            <h3>Active</h3>
-            <ul id="status-list"></ul>
-        </div>
-        <div class="cell"><hr></div>
-        <div class="cell">
-            <h3>Tags</h3>
-            <ul id="tags-list"></ul>
-        </div>
-        <div class="cell"><hr></div>
-        <div class="cell">
-            <h3>Types</h3>
-            <ul id="category-list"></ul>
-        </div>
-        <div class="cell"><hr></div>
-        <div class="cell">
-            <h3>Ordered Lists</h3>
-            <ul id="today-list"></ul>
-            <ul id="ordered-list"></ul>
-        </div>
+    <div class="slide-panel-header">
+        <span class="slide-panel-title">Filters</span>
+        <button class="slide-panel-close" type="button" data-panel-close aria-label="Close"><span aria-hidden="true">&times;</span></button>
+    </div>
+    <div class="slide-panel-filters">
+        <h3>Active</h3>
+        <ul id="status-list"></ul>
+        <hr>
+        <h3>Tags</h3>
+        <ul id="tags-list"></ul>
+        <hr>
+        <h3>Types</h3>
+        <ul id="category-list"></ul>
+        <hr>
+        <h3>Ordered Lists</h3>
+        <ul id="today-list"></ul>
+        <ul id="ordered-list"></ul>
     </div>
 </dialog>
 
 <!-- Right panel -->
 <dialog class="slide-panel slide-panel-right" id="offCanvasRight" aria-label="Instructions">
-    <button class="close-button" aria-label="Close" type="button" data-panel-close>
-        <span aria-hidden="true">&times;</span>
-    </button>
-    <div class="grid-x grid-padding-x">
-        <div class="cell center" style="padding-top: 1em;"><h2>Instructions</h2></div>
-        <div class="cell"><hr></div>
+    <div class="slide-panel-header">
+        <span class="slide-panel-title">Instructions</span>
+        <button class="slide-panel-close" type="button" data-panel-close aria-label="Close"><span aria-hidden="true">&times;</span></button>
+    </div>
+    <div class="grid-x grid-padding-x" style="padding-top: 1em;">
         <div class="cell">
             <a href="">Go to full system</a>
         </div>
