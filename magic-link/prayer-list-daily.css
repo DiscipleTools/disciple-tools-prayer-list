@@ -31,6 +31,53 @@
 #offCanvasLeft ul {
     list-style-type: none;
 }
+@media screen and (min-width: 40em) {
+    .title-bar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+    }
+}
+/* slide-in panels */
+.slide-panel {
+    --panel-closed: translateX(-100%);
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 15;
+    width: 250px;
+    max-width: 100%;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #e6e6e6;
+    box-shadow: 0 0 10px rgba(10, 10, 10, .7);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: var(--panel-closed);
+    transition: transform .3s ease, display .3s allow-discrete, overlay .3s allow-discrete;
+}
+.slide-panel[open] {
+    transform: none;
+}
+@starting-style {
+    .slide-panel[open] {
+        transform: var(--panel-closed);
+    }
+}
+.slide-panel::backdrop {
+    background: rgba(255, 255, 255, .25);
+}
+.slide-panel-right {
+    --panel-closed: translateX(100%);
+    inset: 0 0 0 auto;
+}
+@media (prefers-reduced-motion: reduce) {
+    .slide-panel {
+        transition: none;
+    }
+}
 
 #spinner-background {
     position:absolute;

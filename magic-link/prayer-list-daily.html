@@ -2,65 +2,61 @@
 <div id="spinner-background" class="loading-spinner"></div>
 
 <!-- title -->
-<div data-sticky-container>
-    <div class="title-bar" data-sticky data-options="marginTop:0;" style="width:100%">
-        <div class="title-bar-left" >
-            <button class="menu-icon" type="button" data-open="offCanvasLeft"></button>
-        </div>
+<div class="title-bar">
+    <div class="title-bar-left" >
+        <button class="menu-icon" type="button" data-panel-open="offCanvasLeft" aria-label="Filters"></button>
+    </div>
 
-        <div class="title-bar-right">
-    <!--        <button class="menu-icon" type="button" data-open="offCanvasRight"></button>-->
-        </div>
+    <div class="title-bar-right">
+<!--        <button class="menu-icon" type="button" data-panel-open="offCanvasRight"></button>-->
     </div>
 </div>
 
-<!-- off canvas menus -->
-<div class="off-canvas-wrapper">
-    <!-- Left Canvas -->
-    <div class="off-canvas position-left" id="offCanvasLeft" data-off-canvas data-transition="push">
-        <button class="close-button" aria-label="Close alert" type="button" data-close>
-            <span aria-hidden="true">&times;</span>
-        </button>
-        <div class="grid-x grid-padding-x">
-            <div class="cell center" style="padding-top: 1em;"><h2>Filters</h2></div>
-            <div class="cell"><hr></div>
-            <div class="cell">
-                <h3>Active</h3>
-                <ul id="status-list"></ul>
-            </div>
-            <div class="cell"><hr></div>
-            <div class="cell">
-                <h3>Tags</h3>
-                <ul id="tags-list"></ul>
-            </div>
-            <div class="cell"><hr></div>
-            <div class="cell">
-                <h3>Types</h3>
-                <ul id="category-list"></ul>
-            </div>
-            <div class="cell"><hr></div>
-            <div class="cell">
-                <h3>Ordered Lists</h3>
-                <ul id="today-list"></ul>
-                <ul id="ordered-list"></ul>
-            </div>
+<!-- slide-in panels -->
+<!-- Left panel -->
+<dialog class="slide-panel" id="offCanvasLeft" aria-label="Filters">
+    <button class="close-button" aria-label="Close" type="button" data-panel-close>
+        <span aria-hidden="true">&times;</span>
+    </button>
+    <div class="grid-x grid-padding-x">
+        <div class="cell center" style="padding-top: 1em;"><h2>Filters</h2></div>
+        <div class="cell"><hr></div>
+        <div class="cell">
+            <h3>Active</h3>
+            <ul id="status-list"></ul>
+        </div>
+        <div class="cell"><hr></div>
+        <div class="cell">
+            <h3>Tags</h3>
+            <ul id="tags-list"></ul>
+        </div>
+        <div class="cell"><hr></div>
+        <div class="cell">
+            <h3>Types</h3>
+            <ul id="category-list"></ul>
+        </div>
+        <div class="cell"><hr></div>
+        <div class="cell">
+            <h3>Ordered Lists</h3>
+            <ul id="today-list"></ul>
+            <ul id="ordered-list"></ul>
         </div>
     </div>
+</dialog>
 
-    <!-- Right Canvas -->
-    <div class="off-canvas position-right" id="offCanvasRight" data-off-canvas data-transition="push">
-        <button class="close-button" aria-label="Close alert" type="button" data-close>
-            <span aria-hidden="true">&times;</span>
-        </button>
-        <div class="grid-x grid-padding-x">
-            <div class="cell center" style="padding-top: 1em;"><h2>Instructions</h2></div>
-            <div class="cell"><hr></div>
-            <div class="cell">
-                <a href="">Go to full system</a>
-            </div>
+<!-- Right panel -->
+<dialog class="slide-panel slide-panel-right" id="offCanvasRight" aria-label="Instructions">
+    <button class="close-button" aria-label="Close" type="button" data-panel-close>
+        <span aria-hidden="true">&times;</span>
+    </button>
+    <div class="grid-x grid-padding-x">
+        <div class="cell center" style="padding-top: 1em;"><h2>Instructions</h2></div>
+        <div class="cell"><hr></div>
+        <div class="cell">
+            <a href="">Go to full system</a>
         </div>
     </div>
-</div>
+</dialog>
 
 <!-- body-->
 <div id="wrapper">

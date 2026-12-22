@@ -1,3 +1,21 @@
+/* Slide-in panels: a <dialog class="slide-panel"> opened with data-panel-open="id" and closed with data-panel-close, a click outside it or Escape. */
+document.addEventListener('click', (e) => {
+  const opener = e.target.closest('[data-panel-open]')
+  if ( opener ) {
+    document.getElementById( opener.dataset.panelOpen ).showModal()
+    return
+  }
+  const panel = e.target.closest('dialog.slide-panel')
+  if ( !panel ) {
+    return
+  }
+  const box = panel.getBoundingClientRect()
+  const outside = e.target === panel && ( e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom )
+  if ( outside || e.target.closest('[data-panel-close]') ) {
+    panel.close()
+  }
+})
+
 jQuery(document).ready(function($){
   clearInterval(window.fiveMinuteTimer)
   set_title_url()
@@ -339,7 +357,7 @@ window.load_menu = () => {
     spinner.addClass('active')
     let type = jQuery(this).data('type')
     window.load_list( window.prepare_list( type) )
-    jQuery('#offCanvasLeft').foundation('close')
+    document.getElementById('offCanvasLeft').close()
     spinner.removeClass('active')
   })
 
@@ -350,7 +368,7 @@ window.load_menu = () => {
     spinner.addClass('active')
     let field = jQuery(this).data('field')
     window.load_list( window.prepare_tags_list( field) )
-    jQuery('#offCanvasLeft').foundation('close')
+    document.getElementById('offCanvasLeft').close()
     spinner.removeClass('active')
   })
 
